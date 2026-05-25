@@ -66,6 +66,16 @@ source .venv/bin/activate
 jupyter notebook notebooks/01_book_recommender_demo.ipynb
 ```
 
+## Example Output
+
+The demo notebook shows a target user's nearest neighbors, predicted ratings for unrated books, top-N recommendations, and an MAE comparison across `k` values.
+
+Current masked-rating result:
+
+```text
+Best k in this masked split: k=1 with MAE=1.188
+```
+
 ## Current Limitations
 
 - The included dataset is intentionally small and meant for reproducible demonstration rather than production-quality recommendations.
