@@ -1,4 +1,4 @@
-"""User-based collaborative filtering helpers for book recommendations."""
+"""Collaborative filtering helpers for book recommendations."""
 
 from __future__ import annotations
 
@@ -16,7 +16,31 @@ def pearson_similarity(user_a: pd.Series, user_b: pd.Series) -> float:
     ratings_a = paired.iloc[:, 0].astype(float)
     ratings_b = paired.iloc[:, 1].astype(float)
 
-    if np.isclose(ratings_a.var(ddof=0), 0.0) or np.isclose(ratings_b.var(ddof=0), 0.0):
+    if np.isclose(ratings_a.var(ddof=0), 0.0) or np.isclose(
+        ratings_b.var(ddof=0), 0.0
+    ):
+        return 0.0
+
+    similarity = ratings_a.corr(ratings_b)
+    if pd.isna(similarity):
+        return 0.0
+
+    return float(similarity)
+
+
+def item_similarity(item_a: pd.Series, item_b: pd.Series) -> float:
+    """Return Pearson similarity for two books over users who rated both."""
+    paired = pd.concat([item_a, item_b], axis=1).dropna()
+
+    if len(paired) < 2:
+        return 0.0
+
+    ratings_a = paired.iloc[:, 0].astype(float)
+    ratings_b = paired.iloc[:, 1].astype(float)
+
+    if np.isclose(ratings_a.var(ddof=0), 0.0) or np.isclose(
+        ratings_b.var(ddof=0), 0.0
+    ):
         return 0.0
 
     similarity = ratings_a.corr(ratings_b)
@@ -83,6 +107,75 @@ def predict_ratings(
     return predictions
 
 
+def top_k_similar_items(
+    train_ratings: pd.DataFrame, target_book: str, k: int
+) -> pd.Series:
+    """Return the top k positively similar books for the target book."""
+    if target_book not in train_ratings.columns:
+        raise KeyError(f"Unknown target book: {target_book}")
+
+    similarities = {}
+    target_ratings = train_ratings[target_book]
+
+    for book in train_ratings.columns:
+        if book == target_book:
+            continue
+
+        similarity = item_similarity(target_ratings, train_ratings[book])
+        if similarity > 0:
+            similarities[book] = similarity
+
+    similar_items = pd.Series(similarities, dtype=float).sort_values(
+        ascending=False, kind="mergesort"
+    )
+    return similar_items.head(k)
+
+
+def predict_ratings_item_based(
+    train_ratings: pd.DataFrame, target_user: str, k: int
+) -> pd.Series:
+    """Predict ratings for every book for a target user using item similarities."""
+    if target_user not in train_ratings.index:
+        raise KeyError(f"Unknown target user: {target_user}")
+
+    target_ratings = train_ratings.loc[target_user]
+    rated_books = target_ratings.dropna().astype(float)
+    column_means = train_ratings.mean(axis=0, skipna=True)
+    predictions = pd.Series(index=train_ratings.columns, dtype=float)
+
+    for book in train_ratings.columns:
+        if pd.notna(target_ratings[book]):
+            predictions[book] = float(target_ratings[book])
+            continue
+
+        similarities = {}
+        target_book_ratings = train_ratings[book]
+
+        for rated_book in rated_books.index:
+            similarity = item_similarity(
+                target_book_ratings, train_ratings[rated_book]
+            )
+            if similarity > 0:
+                similarities[rated_book] = similarity
+
+        similar_items = (
+            pd.Series(similarities, dtype=float)
+            .sort_values(ascending=False, kind="mergesort")
+            .head(k)
+        )
+
+        if similar_items.empty or np.isclose(similar_items.abs().sum(), 0.0):
+            predictions[book] = float(column_means[book])
+            continue
+
+        similar_ratings = rated_books.loc[similar_items.index]
+        weighted_sum = float((similar_ratings * similar_items).sum())
+        similarity_sum = float(similar_items.abs().sum())
+        predictions[book] = weighted_sum / similarity_sum
+
+    return predictions
+
+
 def recommend_books(
     train_ratings: pd.DataFrame, target_user: str, k: int = 3, n: int = 5
 ) -> pd.Series:
@@ -91,6 +184,19 @@ def recommend_books(
         raise KeyError(f"Unknown target user: {target_user}")
 
     predictions = predict_ratings(train_ratings, target_user, k)
+    unrated_books = train_ratings.loc[target_user].isna()
+
+    return predictions.loc[unrated_books].sort_values(ascending=False).head(n)
+
+
+def recommend_books_item_based(
+    train_ratings: pd.DataFrame, target_user: str, k: int = 3, n: int = 5
+) -> pd.Series:
+    """Recommend up to n unrated books for a target user using item similarities."""
+    if target_user not in train_ratings.index:
+        raise KeyError(f"Unknown target user: {target_user}")
+
+    predictions = predict_ratings_item_based(train_ratings, target_user, k)
     unrated_books = train_ratings.loc[target_user].isna()
 
     return predictions.loc[unrated_books].sort_values(ascending=False).head(n)
@@ -107,6 +213,30 @@ def mean_absolute_error(
             continue
 
         predictions = predict_ratings(train_ratings, user, k)
+        actual_ratings = test_ratings.loc[user].dropna()
+
+        for book, actual in actual_ratings.items():
+            if book not in predictions.index or pd.isna(predictions[book]):
+                continue
+            errors.append(abs(float(actual) - float(predictions[book])))
+
+    if not errors:
+        return float("nan")
+
+    return float(np.mean(errors))
+
+
+def mean_absolute_error_item_based(
+    train_ratings: pd.DataFrame, test_ratings: pd.DataFrame, k: int
+) -> float:
+    """Return MAE over known ratings using item-based predictions."""
+    errors = []
+
+    for user in test_ratings.index:
+        if user not in train_ratings.index:
+            continue
+
+        predictions = predict_ratings_item_based(train_ratings, user, k)
         actual_ratings = test_ratings.loc[user].dropna()
 
         for book, actual in actual_ratings.items():
