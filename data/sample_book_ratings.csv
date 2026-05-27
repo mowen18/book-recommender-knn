@@ -1,9 +1,26 @@
-user,The Hobbit,Pride and Prejudice,1984,To Kill a Mockingbird,Dune,The Left Hand of Darkness,The Name of the Wind,Jane Eyre
-Alice,5,4,5,,4,,3,
-Ben,4,,5,4,5,,,
-Chloe,,5,4,5,,4,,5
-Diego,2,3,,3,2,4,,
-Eve,5,4,,5,,5,4,
-Frank,,2,3,,2,,5,3
-Grace,4,,4,5,4,5,,
-Hannah,3,5,,4,,4,,5
+user,The Hobbit,Dune,The Left Hand of Darkness,Neuromancer,The Name of the Wind,Foundation,Pride and Prejudice,Jane Eyre,1984,To Kill a Mockingbird,Beloved,The Great Gatsby,The Martian,Station Eleven
+Alice,5,5,4,,4,5,,,4,,,,5,
+Ben,4,5,,4,5,4,2,,,,,,4,4
+Cara,5,4,5,5,,5,,,3,,,,4,5
+Diego,4,5,4,,5,,,4,3,,,,5,
+Ella,5,,5,4,5,4,,,,,3,,,4
+Finn,4,4,,5,4,5,,,5,,,,4,
+Gia,5,4,4,,5,4,3,,,,,2,,4
+Hannah,2,,,,,,5,5,4,5,4,4,,3
+Iris,,2,,,,,5,4,5,5,5,4,,4
+Jonah,,3,,,,2,4,5,4,5,4,5,,
+Keira,,,,,3,,5,5,,4,5,4,,5
+Liam,3,,,2,,,4,4,5,5,,5,,4
+Maya,,,3,,,,5,4,4,5,5,,3,4
+Noah,4,5,,4,,4,4,,5,4,,,5,
+Olive,5,4,4,,5,,5,4,,,4,,,5
+Priya,,4,5,4,,5,,5,5,,5,,4,
+Quinn,4,,,5,4,,3,,4,,,3,5,4
+Rosa,3,4,,,4,3,5,5,,4,4,,,4
+Sam,,5,4,5,,5,,,4,,3,,5,4
+Theo,2,2,,4,1,,3,,2,,5,3,2,5
+Uma,1,2,5,4,,2,,3,,2,5,,,5
+Victor,2,1,,,2,1,4,4,3,4,,5,2,
+Wren,,2,4,5,,2,2,,,3,5,,2,5
+Xander,1,,4,5,2,,3,2,2,,4,,1,5
+Yara,2,3,,4,2,,5,4,,5,,4,2,

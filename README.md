@@ -2,7 +2,7 @@
 
 A polished mini portfolio project demonstrating user-based and item-based collaborative filtering recommenders for books with pandas and NumPy.
 
-The project starts from a small user-item ratings matrix, finds similar readers or similar books with Pearson correlation, predicts unrated books from nearby evidence, and returns ranked book recommendations. The reusable recommendation logic lives in a tested Python module, with a clean notebook walkthrough for exploration and presentation.
+The project starts from a small synthetic user-item ratings matrix, finds similar readers or similar books with Pearson correlation, predicts unrated books from nearby evidence, and returns ranked book recommendations. The reusable recommendation logic lives in a tested Python module, with a clean notebook walkthrough for exploration and presentation.
 
 ## Project Overview
 
@@ -73,16 +73,16 @@ jupyter notebook notebooks/01_book_recommender_demo.ipynb
 
 The demo notebook shows a target user's nearest neighbors, predicted ratings for unrated books, top-N recommendations, item-based recommendations, and an MAE comparison across `k` values.
 
-For one reproducible masked split, user-based filtering performed best at `k=1` with MAE `1.188`, while item-based filtering performed best at `k=2` with MAE `0.875`.
+The sample matrix contains 25 synthetic users, 14 books, and about 58.6% observed ratings. For one reproducible masked split, user-based filtering performed best at `k=5` with MAE `0.745`, while item-based filtering performed best at `k=2` with MAE `0.689`.
 
-The included sample dataset is intentionally small and intended for demonstration, so user-based versus item-based comparisons are illustrative rather than production-grade.
+The included sample dataset is intentionally small and intended for demonstration, so user-based versus item-based comparisons are illustrative rather than production-grade. The slightly larger matrix gives the comparison more room to show meaningful reader and item similarity patterns.
 
 ## Current Limitations
 
-- The included dataset is intentionally small and meant for reproducible demonstration rather than production-quality recommendations.
+- The included synthetic dataset is intentionally small and meant for reproducible demonstration rather than production-quality recommendations.
 - The project focuses on memory-based collaborative filtering and does not include matrix-factorization or deep-learning recommender variants.
 - Cold-start users and cold-start items are not fully addressed.
-- User-based versus item-based evaluation is based on a tiny sample matrix, so the comparison should be treated as a walkthrough of the workflow rather than a benchmark.
+- User-based versus item-based evaluation is based on a small sample matrix, so the comparison should be treated as a walkthrough of the workflow rather than a benchmark.
 
 ## Future Improvements
 
